@@ -31,7 +31,6 @@ Deno.serve(async (req) => {
     sb.from("ia_uso").select("id", { count: "exact", head: true }).gte("creado", dia),
   ]);
   if ((h.count ?? 0) >= MAX_HORA || (d.count ?? 0) >= MAX_DIA) return R(429);
-  await sb.from("ia_uso").insert({});
 
   const m = (b.messages || []).slice(-8).map((x: any) => ({
     role: x.role === "assistant" ? "assistant" : "user", content: String(x.content).slice(0, 6000),
@@ -52,6 +51,7 @@ Deno.serve(async (req) => {
       });
       if (!r.ok) return R(r.status === 429 ? 429 : 502);
       const j = await r.json();
+      await sb.from("ia_uso").insert({});
       return R(200, { text: (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n") });
     }
     // Gemini (plan gratis). Secreto: GEMINI_API_KEY
@@ -60,20 +60,21 @@ Deno.serve(async (req) => {
       parts: typeof x.content === "string" ? [{ text: x.content }]
         : [{ inlineData: { mimeType: x.content[0].source.media_type, data: x.content[0].source.data } }, { text: x.content[1].text }],
     }));
-    const modelo = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+    const modelo = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": Deno.env.get("GEMINI_API_KEY")! },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: sys }] },
         contents,
-        generationConfig: { maxOutputTokens: 1200, thinkingConfig: { thinkingBudget: 0 } },
+        generationConfig: { maxOutputTokens: 2000 },
       }),
     });
-    if (!r.ok) return R(r.status === 429 ? 429 : 502);
+    if (!r.ok) { console.error("gemini", r.status, (await r.text()).slice(0, 500)); return R(r.status === 429 ? 429 : 502); }
     const j = await r.json();
     const text = (j.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("\n").trim();
-    if (!text) return R(502);
+    if (!text) { console.error("gemini sin texto", JSON.stringify(j).slice(0, 500)); return R(502); }
+    await sb.from("ia_uso").insert({});
     return R(200, { text });
-  } catch { return R(502); }
+  } catch (e) { console.error("error", String(e)); return R(502); }
 });

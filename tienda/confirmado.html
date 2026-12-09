@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diabeni - Confirmación de cuenta</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#12161a;color:#e8eef2;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.k{max-width:420px;width:100%;background:#1a2026;border:1px solid #2a323a;border-radius:20px;padding:32px 24px;text-align:center}
+.k img{width:64px;height:64px;border-radius:16px}
+.ic{width:64px;height:64px;border-radius:50%;margin:18px auto 14px;display:grid;place-items:center;font-size:32px;font-weight:700}
+.ok{background:#12351f;color:#3ddc84}.er{background:#3a1d1d;color:#ff8a80}
+h1{font-size:22px;margin-bottom:8px}
+p{color:#b7c3cc;font-size:15px}
+.b{display:block;margin-top:22px;text-decoration:none;font-weight:700;border-radius:999px;padding:13px 20px;background:#2fc4de;color:#06242b}
+.b.s{background:none;border:1.5px solid #2fc4de;color:#2fc4de;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="k">
+  <img src="img/icon.png" alt="Diabeni">
+  <div id="v"></div>
+</div>
+<script>
+// Supabase redirige aquí con el resultado en la URL (#...). Se muestra un mensaje claro según el caso.
+var h=location.hash+"&"+location.search,v=document.getElementById("v");
+var malo=/error=|error_code=|error_description=/.test(h);
+if(malo){
+  var venc=/otp_expired|expired/i.test(h);
+  v.innerHTML='<div class="ic er">!</div><h1>No pudimos confirmar tu cuenta</h1><p>'+(venc?'El enlace venció o ya fue usado.':'El enlace no es válido.')+' Abre Diabeni, ve a Configuración, Mi cuenta, y vuelve a crear la cuenta o inicia sesión para pedir un correo nuevo.</p><a class="b" href="app/">Abrir Diabeni</a>';
+}else{
+  v.innerHTML='<div class="ic ok">&#10003;</div><h1>¡Cuenta confirmada!</h1><p>Tu correo quedó verificado. Vuelve a Diabeni e inicia sesión con tu correo y tu clave.</p><a class="b" href="app/">Abrir Diabeni en el navegador</a><a class="b s" href="./">Descargar la app</a>';
+}
+</script>
+</body>
+</html>
