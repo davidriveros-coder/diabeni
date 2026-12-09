@@ -333,7 +333,7 @@ if(mode=="up"&&PW.length<8){AU.msg="La clave debe tener al menos 8 caracteres.";
 if(mode=="up"&&!dr.cs){AU.msg="Acepta que guardemos tus datos para crear la cuenta.";draw();return}
 AU.busy=true;AU.msg="";draw();
 try{if(mode=="rec"){await sbf("/auth/v1/recover",{m:"POST",b:{email:em}});AU.ok=true;AU.msg="Si el correo tiene cuenta, te enviamos un enlace para cambiar la clave."}
-else if(mode=="up"){var j=await sbf("/auth/v1/signup",{m:"POST",b:{email:em,password:PW}});PW="";AU.ok=true;if(j&&j.access_token){ses(j);AU.msg="Cuenta creada.";syncSoon(0)}else AU.msg="Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión."}
+else if(mode=="up"){var j=await sbf("/auth/v1/signup?redirect_to="+encodeURIComponent("https://diabeni.netlify.app/confirmado.html"),{m:"POST",b:{email:em,password:PW}});PW="";AU.ok=true;if(j&&j.access_token){ses(j);AU.msg="Cuenta creada.";syncSoon(0)}else AU.msg="Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión."}
 else{ses(await sbf("/auth/v1/token?grant_type=password",{m:"POST",b:{email:em,password:PW}}));PW="";AU.ok=true;AU.msg="Sesión iniciada.";syncSoon(0)}}
 catch(e){AU.msg=auErr(e)}
 AU.busy=false;draw()}
