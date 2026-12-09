@@ -1,0 +1,12 @@
+node_modules/
+llaves/
+dist/
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+tienda/app/
+stitch_glycemic_control_tracker/
+*.jks
+*.keystore
+.env

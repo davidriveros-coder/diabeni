@@ -1,0 +1,10 @@
+# Netlify publica la página de descarga (tienda/) y copia la app web (www/) en tienda/app/.
+[build]
+  publish = "tienda"
+  command = "mkdir -p tienda/app && cp -r www/. tienda/app/"
+
+[[headers]]
+  for = "/Diabeni.apk"
+  [headers.values]
+    Content-Type = "application/vnd.android.package-archive"
+    Content-Disposition = "attachment; filename=\"Diabeni.apk\""
